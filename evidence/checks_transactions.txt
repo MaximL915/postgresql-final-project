@@ -1,0 +1,89 @@
+-- =====================================================================
+-- 04_checks.sql — CRUD, транзакции и проверка ограничений
+-- Основной сценарий выполняется без ошибок. Ошибочные команды закомментированы.
+-- =====================================================================
+-- ---------------------------------------------------------------------
+-- 1. INSERT / UPDATE / DELETE на тестовой записи внутри транзакции с ROLLBACK
+-- ---------------------------------------------------------------------
+BEGIN;
+BEGIN
+-- Состояние ДО: тестового товара нет
+SELECT COUNT(*) AS test_products_before FROM products WHERE sku = 'TEST-001';
+ test_products_before 
+----------------------
+                    0
+(1 row)
+
+-- INSERT
+INSERT INTO products (name, sku, description, price, stock_qty, category_id, manufacturer_id)
+VALUES ('Тестовый товар', 'TEST-001', 'Временная запись', 1000.00, 5, 2, 1);
+INSERT 0 1
+-- UPDATE
+UPDATE products SET price = 1500.00, stock_qty = 10 WHERE sku = 'TEST-001';
+UPDATE 1
+-- Состояние ВНУТРИ транзакции
+SELECT product_id, name, price, stock_qty FROM products WHERE sku = 'TEST-001';
+ product_id |      name      |  price  | stock_qty 
+------------+----------------+---------+-----------
+         25 | Тестовый товар | 1500.00 |        10
+(1 row)
+
+-- DELETE
+DELETE FROM products WHERE sku = 'TEST-001';
+DELETE 1
+SELECT COUNT(*) AS test_products_after_delete FROM products WHERE sku = 'TEST-001';
+ test_products_after_delete 
+----------------------------
+                          0
+(1 row)
+
+-- Снова INSERT, чтобы показать откат именно вставленной записи
+INSERT INTO products (name, sku, price, stock_qty, category_id, manufacturer_id)
+VALUES ('Тестовый товар', 'TEST-001', 1000.00, 5, 2, 1);
+INSERT 0 1
+SELECT COUNT(*) AS test_products_before_rollback FROM products WHERE sku = 'TEST-001';
+ test_products_before_rollback 
+-------------------------------
+                             1
+(1 row)
+
+ROLLBACK;  -- отменяем всё
+ROLLBACK
+-- Состояние ПОСЛЕ отката: записи нет, как будто ничего не было
+SELECT COUNT(*) AS test_products_after_rollback FROM products WHERE sku = 'TEST-001';
+ test_products_after_rollback 
+------------------------------
+                            0
+(1 row)
+
+-- ---------------------------------------------------------------------
+-- 2. Отдельная транзакция с COMMIT (допустимое изменение тестовых данных)
+-- ---------------------------------------------------------------------
+BEGIN;
+BEGIN
+INSERT INTO customers (full_name, lab_name, email, phone, city)
+VALUES ('Тестовый Клиент', 'Тест-Лаб', 'commit.test@example.com', '+77019999999', 'Алматы')
+ON CONFLICT (email) DO NOTHING;
+INSERT 0 1
+UPDATE customers SET city = 'Астана' WHERE email = 'commit.test@example.com';
+UPDATE 1
+COMMIT;  -- изменения сохранены навсегда
+COMMIT
+SELECT customer_id, full_name, city FROM customers WHERE email = 'commit.test@example.com';
+ customer_id |    full_name    |  city  
+-------------+-----------------+--------
+          13 | Тестовый Клиент | Астана
+(1 row)
+
+-- COMMIT фиксирует изменения транзакции: они становятся постоянными и видны всем.
+-- ROLLBACK отменяет все изменения с момента BEGIN: база возвращается в прежнее состояние.
+-- ---------------------------------------------------------------------
+-- 3. Проверка ограничений (ошибочные команды закомментированы;
+--    запускайте по одной и сохраняйте сообщение PostgreSQL в evidence/)
+-- ---------------------------------------------------------------------
+-- 3.1. CHECK: отрицательная цена товара — ожидается ошибка check constraint
+-- INSERT INTO products (name, sku, price, stock_qty, category_id, manufacturer_id)
+-- VALUES ('Товар с отрицательной ценой', 'TEST-002', -100.00, 1, 1, 1);
+-- 3.2. FOREIGN KEY: несуществующая категория — ожидается ошибка foreign key constraint
+-- INSERT INTO products (name, sku, price, stock_qty, category_id, manufacturer_id)
+-- VALUES ('Товар без категории', 'TEST-003', 1000.00, 1, 9999, 1);

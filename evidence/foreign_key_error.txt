@@ -1,0 +1,4 @@
+INSERT INTO products (name, sku, price, stock_qty, category_id, manufacturer_id)
+VALUES ('Товар без категории', 'TEST-003', 1000.00, 1, 9999, 1);
+psql:evidence/_err2.sql:2: ERROR:  insert or update on table "products" violates foreign key constraint "products_category_id_fkey"
+DETAIL:  Key (category_id)=(9999) is not present in table "categories".

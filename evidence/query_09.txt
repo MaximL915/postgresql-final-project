@@ -1,0 +1,25 @@
+-- Запрос 9. Цель: выручка по категориям (без отменённых заказов) и выбор лидеров —
+-- категорий с выручкой выше средней по категориям.
+-- Конструкции: CTE (WITH)
+WITH category_revenue AS (
+    SELECT
+        cat.category_id,
+        cat.name                           AS category_name,
+        SUM(oi.quantity * oi.unit_price)   AS revenue
+    FROM categories cat
+    INNER JOIN products    p  ON p.category_id = cat.category_id
+    INNER JOIN order_items oi ON oi.product_id = p.product_id
+    INNER JOIN orders      o  ON o.order_id    = oi.order_id
+    WHERE o.status <> 'cancelled'
+    GROUP BY cat.category_id, cat.name
+)
+SELECT category_name, revenue
+FROM category_revenue
+WHERE revenue > (SELECT AVG(revenue) FROM category_revenue)
+ORDER BY revenue DESC;
+   category_name    |  revenue  
+--------------------+-----------
+ Фрезерные диски    | 838500.00
+ Керамические массы | 267800.00
+(2 rows)
+

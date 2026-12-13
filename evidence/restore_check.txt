@@ -1,0 +1,34 @@
+== Исходная база dental_shop ==
+       t       | count 
+---------------+-------
+ categories    |     8
+ customers     |    13
+ manufacturers |     6
+ order_items   |    60
+ orders        |    24
+ products      |    24
+(6 rows)
+
+== Восстановленная база dental_shop_restored ==
+       t       | count 
+---------------+-------
+ categories    |     8
+ customers     |    13
+ manufacturers |     6
+ order_items   |    60
+ orders        |    24
+ products      |    24
+(6 rows)
+
+== Таблицы в восстановленной базе ==
+           List of relations
+ Schema |     Name      | Type  | Owner 
+--------+---------------+-------+-------
+ public | categories    | table | pgu
+ public | customers     | table | pgu
+ public | manufacturers | table | pgu
+ public | order_items   | table | pgu
+ public | orders        | table | pgu
+ public | products      | table | pgu
+(6 rows)
+

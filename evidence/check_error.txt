@@ -1,0 +1,4 @@
+INSERT INTO products (name, sku, price, stock_qty, category_id, manufacturer_id)
+VALUES ('Товар с отрицательной ценой', 'TEST-002', -100.00, 1, 1, 1);
+psql:evidence/_err1.sql:2: ERROR:  new row for relation "products" violates check constraint "products_price_check"
+DETAIL:  Failing row contains (27, Товар с отрицательной ценой, TEST-002, null, -100.00, 1, 1, 1).

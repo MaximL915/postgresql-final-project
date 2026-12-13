@@ -1,0 +1,49 @@
+===== ЗАПРОС A: заказы клиента — ДО индексов (3 замера) =====
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..232.30 rows=6 width=23) (actual time=0.032..0.426 rows=6 loops=1)
+   Filter: (customer_id = 777)
+   Rows Removed by Filter: 12018
+   Buffers: shared hit=82
+ Planning:
+   Buffers: shared hit=23
+ Planning Time: 0.064 ms
+ Execution Time: 0.436 ms
+(8 rows)
+
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..232.30 rows=6 width=23) (actual time=0.027..0.362 rows=6 loops=1)
+   Filter: (customer_id = 777)
+   Rows Removed by Filter: 12018
+   Buffers: shared hit=82
+ Planning Time: 0.015 ms
+ Execution Time: 0.365 ms
+(6 rows)
+
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..232.30 rows=6 width=23) (actual time=0.023..0.368 rows=6 loops=1)
+   Filter: (customer_id = 777)
+   Rows Removed by Filter: 12018
+   Buffers: shared hit=82
+ Planning Time: 0.007 ms
+ Execution Time: 0.370 ms
+(6 rows)
+
+===== ЗАПРОС B: позиции товара — ДО индексов =====
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Seq Scan on order_items  (cost=0.00..227.75 rows=503 width=17) (actual time=0.003..0.382 rows=503 loops=1)
+   Filter: (product_id = 7)
+   Rows Removed by Filter: 11557
+   Buffers: shared hit=77
+ Planning:
+   Buffers: shared hit=31
+ Planning Time: 0.045 ms
+ Execution Time: 0.398 ms
+(8 rows)
+
+CREATE INDEX
+CREATE INDEX
+ANALYZE

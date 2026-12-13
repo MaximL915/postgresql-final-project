@@ -1,0 +1,13 @@
+-- Запрос 5. Цель: найти клиентов, которые ни разу не делали заказ.
+-- Конструкции: LEFT JOIN + IS NULL
+SELECT c.customer_id, c.full_name, c.city
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL
+ORDER BY c.customer_id;
+ customer_id |     full_name     |  city  
+-------------+-------------------+--------
+          11 | Данияр Ермеков    | Алматы
+          12 | Камила Тулегенова | Астана
+(2 rows)
+

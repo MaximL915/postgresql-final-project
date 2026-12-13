@@ -1,0 +1,35 @@
+erDiagram
+    customers     ||--o{ orders      : "делает"
+    orders        ||--|{ order_items : "содержит"
+    products      ||--o{ order_items : "входит в"
+    categories    ||--o{ products    : "группирует"
+    manufacturers ||--o{ products    : "выпускает"
+
+    customers { int customer_id PK
+        varchar full_name
+        varchar lab_name
+        varchar email UK
+        varchar phone
+        varchar city
+        timestamp registered_at }
+    orders { int order_id PK
+        int customer_id FK
+        timestamp order_date
+        varchar status }
+    order_items { int order_id PK,FK
+        int product_id PK,FK
+        int quantity
+        numeric unit_price }
+    products { int product_id PK
+        varchar name
+        varchar sku UK
+        text description
+        numeric price
+        int stock_qty
+        int category_id FK
+        int manufacturer_id FK }
+    categories { int category_id PK
+        varchar name UK }
+    manufacturers { int manufacturer_id PK
+        varchar name UK
+        varchar country }

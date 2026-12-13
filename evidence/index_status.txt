@@ -1,0 +1,16 @@
+   tablename   |         indexname          
+---------------+----------------------------
+ categories    | categories_name_key
+ categories    | categories_pkey
+ customers     | customers_email_key
+ customers     | customers_pkey
+ manufacturers | manufacturers_name_key
+ manufacturers | manufacturers_pkey
+ order_items   | idx_order_items_product_id
+ order_items   | order_items_pkey
+ orders        | idx_orders_customer_id
+ orders        | orders_pkey
+ products      | products_pkey
+ products      | products_sku_key
+(12 rows)
+

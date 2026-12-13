@@ -1,0 +1,16 @@
+-- Запрос 7. Цель: клиенты, у которых 3 и более заказов (постоянные покупатели).
+-- Конструкции: GROUP BY, HAVING
+SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS orders_count
+FROM customers c
+INNER JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.full_name
+HAVING COUNT(o.order_id) >= 3
+ORDER BY orders_count DESC, c.customer_id;
+ customer_id |    full_name     | orders_count 
+-------------+------------------+--------------
+           1 | Айдар Нурланов   |            3
+           2 | Динара Сарсенова |            3
+           3 | Ержан Касымов    |            3
+           4 | Мадина Оспанова  |            3
+(4 rows)
+
